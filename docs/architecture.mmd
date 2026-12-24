@@ -1,0 +1,41 @@
+flowchart TB
+    U[User] -->|Request / explicit decision| UI[React + Tailwind dashboard]
+    UI -->|Loopback HTTP + bearer token| API[FastAPI API]
+    API --> AUTH[Bearer authentication]
+    AUTH --> TM[Task manager]
+    AUTH --> WM[Workspace manager]
+    AUTH --> MM[Memory manager]
+    TM -->|Validate fixed workspace ID| WC[Four code-defined workspaces]
+    WC -->|Fixed planner guidance only| TM
+    TM -->|Global + matching memories only| MM
+    TM -->|Persist task, plan, workspace ID| DB[(SQLite WAL database)]
+    WM -->|CRUD progress, workspace-filtered| DB
+    MM -->|CRUD explicit global/workspace memory| DB
+    TM -->|Structured prompt over validated loopback URL| OLLAMA[Local Ollama model]
+    TM --> SCHED[Sequential workflow scheduler]
+    SCHED -->|Claim, checkpoint, retry, recover| DB
+    SCHED --> VERIFY[Closed tool registry and verification]
+    VERIFY --> SYS[psutil system status]
+    VERIFY --> FILES[Bounded file tools]
+    FILES --> ROOTS[Configured workspace and Downloads]
+    VERIFY --> REM[Local reminder manager]
+    REM --> DB
+    API --> APPR[Exact-payload approval manager]
+    APPR -->|Approve or reject| DB
+    APPR -->|Separate Execute request only| VERIFY
+    VERIFY -->|Approved public-page read only| BROWSER[Playwright isolated context]
+    BROWSER -->|HTTP/S same-origin public page| WEB[Requested public website]
+    BROWSER -->|Bounded page text; local summary| OLLAMA
+    API --> AUDIT[Audit event service]
+    AUDIT --> DB
+    UI -->|Workspace selector, progress and memory controls| API
+    UI -->|Task / status / approvals| API
+
+    classDef local fill:#e7f4f7,stroke:#168da1,color:#092b36;
+    classDef gate fill:#fff4dd,stroke:#c88716,color:#4d3510;
+    classDef data fill:#eef2f8,stroke:#53647a,color:#1d2835;
+    classDef external fill:#fff0f0,stroke:#b04444,color:#4b1818;
+    class UI,API,AUTH,TM,WM,MM,WC,SCHED,VERIFY,SYS,FILES,REM,OLLAMA,BROWSER,AUDIT local;
+    class APPR gate;
+    class DB,ROOTS data;
+    class WEB external;
